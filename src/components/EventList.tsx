@@ -1,4 +1,5 @@
 import type { LiveEvent } from "../data/types";
+import { logoUrl } from "../lib/logo";
 
 /** 公演が2つ以上あるときの入口。公演を選ぶと ?e=<id> で開く */
 export default function EventList({ events }: { events: LiveEvent[] }) {
@@ -14,11 +15,14 @@ export default function EventList({ events }: { events: LiveEvent[] }) {
           <li key={ev.id}>
             <a
               href={`?e=${ev.id}`}
-              className="flex min-h-16 flex-col justify-center rounded-xl px-4 py-3 text-white"
+              className="flex min-h-16 items-center gap-3 rounded-xl px-4 py-3 text-white"
               style={{ background: ev.theme.deep }}
             >
-              <b className="text-lg">{ev.title}</b>
-              <span className="text-sm">{ev.artist}</span>
+              <img src={logoUrl(ev.theme)} alt="" width={40} height={40} className="size-10 rounded-lg ring-1 ring-white/40" />
+              <span className="flex flex-col">
+                <b className="text-lg">{ev.title}</b>
+                <span className="text-sm">{ev.artist}</span>
+              </span>
             </a>
           </li>
         ))}

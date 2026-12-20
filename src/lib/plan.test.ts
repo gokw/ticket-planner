@@ -3,6 +3,8 @@ import { bts2027 as ev } from "../data/events/bts-2027";
 import { events } from "../data/events";
 import type { LiveEvent } from "../data/types";
 import { countdown } from "./countdown";
+import iconFile from "../../public/icon.svg?raw";
+import { logoSvg } from "./logo";
 import { roundToIcs } from "./ics";
 import { aim, buildPlans, outlook, type Input } from "./plan";
 
@@ -141,4 +143,8 @@ it("カウントダウンは日本時間の日付で数える", () => {
   expect(cd("2027-01-15T09:00:00+09:00")).toBe("結果発表まで あと14日");
   expect(cd("2027-02-01T09:00:00+09:00")).toBe("入金締切は今日");
   expect(cd("2027-02-02T09:00:00+09:00")).toBe("終了しました");
+});
+
+it("BTSの色で描いたロゴは、public/icon.svg と同じ", () => {
+  expect(logoSvg({ deep: "#4b2389", glow: "#e6d3ff" })).toBe(iconFile.trim());
 });

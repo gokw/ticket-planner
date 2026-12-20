@@ -1,5 +1,6 @@
 import type { LiveEvent, Round } from "../data/types";
 import { countdown } from "../lib/countdown";
+import { logoUrl } from "../lib/logo";
 
 export default function Hero({ ev, round }: { ev: LiveEvent; round: Round }) {
   return (
@@ -15,7 +16,7 @@ export default function Hero({ ev, round }: { ev: LiveEvent; round: Round }) {
       </div>
       <div className="relative mx-auto max-w-5xl px-4 py-7">
         <div className="flex items-center gap-3">
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={56} height={56} className="size-14 rounded-xl ring-1 ring-white/40" />
+          <img src={logoUrl(ev.theme)} alt="" width={56} height={56} className="size-14 rounded-xl ring-1 ring-white/40" />
           <div>
             <h1 className="text-2xl leading-tight font-bold">チケットプランナー</h1>
             <p className="text-sm">{ev.title}</p>

@@ -4,6 +4,7 @@ import App from "./App";
 import EventList from "./components/EventList";
 import { events } from "./data/events";
 import type { LiveEvent } from "./data/types";
+import { logoUrl } from "./lib/logo";
 import "./index.css";
 
 /** ?e=<公演のid> で公演を選ぶ。公演が1つだけなら、指定がなくてもそれを開く */
@@ -17,6 +18,7 @@ function applyTheme(ev: LiveEvent) {
   const { lights: _, ...colors } = ev.theme;
   for (const [name, value] of Object.entries(colors)) document.documentElement.style.setProperty(`--color-${name}`, value);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ev.theme.deep);
+  document.querySelector('link[rel="icon"]')?.setAttribute("href", logoUrl(ev.theme));
   document.title = `${ev.title} | チケットプランナー`;
 }
 
