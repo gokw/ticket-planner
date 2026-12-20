@@ -4,6 +4,7 @@ import type { SeatId } from "./data/types";
 import { buildPlans, type Input } from "./lib/plan";
 import { at, yen } from "./lib/format";
 import { roundToIcs } from "./lib/ics";
+import Hero from "./components/Hero";
 import PlanCard from "./components/PlanCard";
 import ShowPicker from "./components/ShowPicker";
 
@@ -86,12 +87,9 @@ export default function App() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16">
-      <header className="py-6">
-        <h1 className="text-2xl font-bold">チケット作戦室</h1>
-        <p className="mt-1">{ev.title}に、どう申し込むかを決めるための非公式ツールです。</p>
-      </header>
-
+    <>
+      <Hero ev={ev} round={round} />
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-16">
       <div className="grid items-start gap-8 md:grid-cols-2">
         <section aria-label="条件">
           <h2 className="pb-3 text-xl font-bold">条件</h2>
@@ -199,24 +197,33 @@ export default function App() {
             </details>
           )}
 
+          {result.plans.length > 0 && (
+            <p className="mt-6 text-center text-lg font-bold text-deep">
+              {ev.fan.wish} <span lang="ko">{ev.fan.cheer}</span>
+              <svg aria-hidden viewBox="0 0 24 24" className="ml-1 inline size-5 fill-[#9b5de5]">
+                <path d="M12 21C5 16 2 12.500 2 8.500A5.300 5.300 0 0 1 12 6a5.300 5.300 0 0 1 10 2.500C22 12.500 19 16 12 21z" />
+              </svg>
+            </p>
+          )}
+
           <section className="mt-8 rounded-xl bg-deep p-4 text-white">
             <h2 className="text-lg font-bold">{round.name}の日程</h2>
-            {closed && <p className="mt-1 font-bold text-gold">受付は終了しました</p>}
+            {closed && <p className="mt-1 font-bold text-glow">受付は終了しました</p>}
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 tabular-nums">
               <dt>入会期限</dt>
               <dd>{at(round.joinBy)}</dd>
               <dt>受付開始</dt>
               <dd>{at(round.entryStart)}</dd>
               <dt>申込締切</dt>
-              <dd className="font-bold text-gold">{at(round.entryEnd)}</dd>
+              <dd className="font-bold text-glow">{at(round.entryEnd)}</dd>
               <dt>結果発表</dt>
               <dd>{at(round.result)}</dd>
               <dt>入金締切</dt>
-              <dd className="font-bold text-gold">{at(round.payBy)}</dd>
+              <dd className="font-bold text-glow">{at(round.payBy)}</dd>
             </dl>
             {round.tip && <p className="mt-3 text-sm">{round.tip}</p>}
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" onClick={downloadIcs} className="min-h-12 cursor-pointer rounded-lg bg-gold px-4 font-bold text-deep">
+              <button type="button" onClick={downloadIcs} className="min-h-12 cursor-pointer rounded-lg bg-glow px-4 font-bold text-deep">
                 カレンダーに入れる
               </button>
               <a
@@ -239,6 +246,7 @@ export default function App() {
         </p>
         <p>主催者、アーティスト、所属事務所とは関係ありません。入力した条件は、この端末のブラウザにだけ保存されます。</p>
       </footer>
-    </div>
+      </main>
+    </>
   );
 }

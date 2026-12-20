@@ -35,6 +35,8 @@ export type Odds = Record<RoundId, Record<string, Partial<Record<SeatId, number>
 export interface LiveEvent {
   id: string;
   title: string;
+  /** ファンに向けた言葉 */
+  fan: { call: string; wish: string; cheer: string };
   officialUrl: string;
   checkedOn: string;
   seats: Seat[];

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bts2027 as ev } from "../data/events/bts-2027";
+import { countdown } from "./countdown";
 import { roundToIcs } from "./ics";
 import { aim, buildPlans, outlook, type Input } from "./plan";
 
@@ -96,4 +97,14 @@ it("カレンダーの時刻は日本時間の締切をUTCに直したもの", (
   const ics = roundToIcs(ev, ev.rounds[0]);
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(4);
   expect(ics).toContain("DTSTART:20270114T145900Z");
+});
+
+it("カウントダウンは日本時間の日付で数える", () => {
+  const cd = (t: string) => countdown(ev.rounds[0], Date.parse(t));
+  expect(cd("2026-12-20T23:00:00+09:00")).toBe("受付開始まで あと18日");
+  expect(cd("2027-01-07T00:10:00+09:00")).toBe("受付開始は今日");
+  expect(cd("2027-01-07T13:00:00+09:00")).toBe("申込締切まで あと7日");
+  expect(cd("2027-01-15T09:00:00+09:00")).toBe("結果発表まで あと14日");
+  expect(cd("2027-02-01T09:00:00+09:00")).toBe("入金締切は今日");
+  expect(cd("2027-02-02T09:00:00+09:00")).toBe("終了しました");
 });

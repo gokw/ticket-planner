@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #17262a;
-  --color-sub: #55666b;
-  --color-line: #d5dcdb;
-  --color-paper: #f2f4f1;
-  --color-deep: #12343b;
-  --color-gold: #f4c95d;
+  --color-ink: #241a35;
+  --color-sub: #63557a;
+  --color-line: #ddd2ec;
+  --color-paper: #f7f3fc;
+  --color-deep: #4b2389;
+  --color-glow: #e6d3ff;
   --color-danger: #b3261e;
   --font-sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
 }
@@ -17,6 +17,6 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid #2a7f8f;
+  outline: 3px solid #9b5de5;
   outline-offset: 2px;
 }

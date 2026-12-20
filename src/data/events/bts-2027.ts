@@ -11,6 +11,7 @@ const KOKURITSU = "MUFGスタジアム（国立競技場）";
 export const bts2027: LiveEvent = {
   id: "bts-2027",
   title: "BTS 2027年 日本公演",
+  fan: { call: "ARMYのための、申込作戦会議。", wish: "会場で会えますように。", cheer: "보라해" },
   officialUrl: "https://hybejapan-concert.com/statics/bts_arirang_in_japan",
   checkedOn: "2026年12月20日",
   seats: [

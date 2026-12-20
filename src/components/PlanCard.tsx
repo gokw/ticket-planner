@@ -63,7 +63,7 @@ export default function PlanCard({ ev, round, plan, budget, mainLabel, recommend
       <header className="px-4 pt-4 pb-2">
         <h3 className="flex items-center gap-2 text-xl font-bold">
           {copy.name}
-          {recommended && <span className="rounded bg-gold px-2 py-0.5 text-sm font-bold text-deep">おすすめ</span>}
+          {recommended && <span className="rounded bg-glow px-2 py-0.5 text-sm font-bold text-deep">おすすめ</span>}
         </h3>
         <p className="mt-1 text-sm text-sub">{copy.lead}</p>
       </header>
