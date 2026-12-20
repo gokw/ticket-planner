@@ -3,7 +3,7 @@
 予算と希望の席から、ライブの抽選に「どの公演へ、どの席で申し込むか」のプランを出す非公式のWebアプリです。
 最初の対象は BTS の2027年日本公演です。
 
-公開先: https://gokw.github.io/ticket-planner/
+公開先: https://gokw.github.io/ticket-planner/bts-2027/
 
 ## できること
 
@@ -55,7 +55,8 @@ npm run build   # 型チェックとビルド
 3. `src/data/events/index.ts` の一覧に足す
 4. `npm test` を通して push する
 
-公演が2つ以上になると、トップは公演を選ぶ画面になり、各公演は `?e=<id>` で開きます。
+各公演は `https://gokw.github.io/ticket-planner/<id>/` で開きます（ビルド時に公演ごとのページを作ります）。
+トップのURLで開く公演は `src/data/events/index.ts` の `rootEvent` で決めます。`null` にすると、トップは公演を選ぶ画面になります。
 
 ## 計算の考え方
 

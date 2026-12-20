@@ -1,7 +1,7 @@
 import type { LiveEvent } from "../data/types";
 import { logoUrl } from "../lib/logo";
 
-/** 公演が2つ以上あるときの入口。公演を選ぶと ?e=<id> で開く */
+/** トップの入口(rootEvent が null のとき)。公演を選ぶと /ticket-planner/<id>/ で開く */
 export default function EventList({ events }: { events: LiveEvent[] }) {
   return (
     <main className="mx-auto max-w-xl px-4 py-10">
@@ -14,7 +14,7 @@ export default function EventList({ events }: { events: LiveEvent[] }) {
         {events.map((ev) => (
           <li key={ev.id}>
             <a
-              href={`?e=${ev.id}`}
+              href={`${import.meta.env.BASE_URL}${ev.id}/`}
               className="flex min-h-16 items-center gap-3 rounded-xl px-4 py-3 text-white"
               style={{ background: ev.theme.deep }}
             >
