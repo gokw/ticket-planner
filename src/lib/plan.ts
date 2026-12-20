@@ -47,22 +47,24 @@ export interface Result {
   mainShort: number | null;
 }
 
-/** 第2、第3希望で当たる率は、第1希望の何倍とみなすか(仮置き) */
-const WISH_WEIGHT = [1, 0.5, 0.25];
-/** 料金はすべてこの倍数。予算の割り振りの刻みに使う */
-const UNIT = 5000;
+/** 第2希望以降で当たる率は、第1希望の何倍とみなすか(仮置き)。1つ後ろの希望ほど半分 */
+const wishWeight = (i: number) => 0.5 ** i;
+/** 予算の割り振りの刻み。全席種の料金の最大公約数(BTSは5,000円) */
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+const unitOf = (ev: LiveEvent) => ev.seats.reduce((g, s) => gcd(g, s.price), 0);
 
 const priceOf = (ev: LiveEvent, id: SeatId) => ev.seats.find((s) => s.id === id)!.price;
 
 function makeApplication(ev: LiveEvent, input: Input, showId: string, seats: SeatId[], mainFirst: boolean): Application {
   const odds = ev.odds[input.round][showId];
   const rank = (s: SeatId) => (mainFirst && s === input.main ? 2 : (odds[s] ?? 0));
-  const forms = (["VVIP/VIP", "SS/S/A"] as const)
+  const forms = ev.forms
     .map((f) =>
       ev.seats
-        .filter((s) => s.form === f && seats.includes(s.id))
+        .filter((s) => s.form === f.id && seats.includes(s.id))
         .map((s) => s.id)
         .sort((a, b) => rank(b) - rank(a))
+        .slice(0, f.wishes)
     )
     .filter((f) => f.length > 0);
 
@@ -71,13 +73,13 @@ function makeApplication(ev: LiveEvent, input: Input, showId: string, seats: Sea
   let expected = 0;
   for (const form of forms) {
     form.forEach((seat, i) => {
-      const p = (odds[seat] ?? 0) * WISH_WEIGHT[i];
+      const p = (odds[seat] ?? 0) * wishWeight(i);
       expected += miss * p * priceOf(ev, seat);
       if (seat === input.main) pMain = p;
       miss *= 1 - p;
     });
   }
-  return { showId, forms, p: 1 - miss, pMain, expected, worst: Math.max(...seats.map((s) => priceOf(ev, s))) };
+  return { showId, forms, p: 1 - miss, pMain, expected, worst: Math.max(...forms.flat().map((s) => priceOf(ev, s))) };
 }
 
 function summarize(kind: Plan["kind"], apps: Application[], heldCost: number): Plan {
@@ -98,6 +100,7 @@ function summarize(kind: Plan["kind"], apps: Application[], heldCost: number): P
  * 戻り値は上限を 0円, 5,000円, 10,000円… cap と増やしたときの、それぞれの最善の組み合わせ。
  */
 function bestByCap(ev: LiveEvent, input: Input, showIds: string[], seats: SeatId[], mainFirst: boolean, cap: number): Application[][] {
+  const UNIT = unitOf(ev);
   const steps = Math.floor(cap / UNIT);
   let best = Array.from({ length: steps + 1 }, () => ({ score: 0, apps: [] as Application[] }));
   for (const id of showIds) {
@@ -152,7 +155,7 @@ export function buildPlans(ev: LiveEvent, input: Input): Result {
 
   // 違いのあるプランが1つしかなければ、残り予算の半分で組むプランを足す
   if (plans.length === 1) {
-    const half: Plan = { ...ladder[Math.floor(cap / UNIT / 2)], kind: "thrifty" };
+    const half: Plan = { ...ladder[Math.floor(cap / unitOf(ev) / 2)], kind: "thrifty" };
     if (half.apps.length > 0 && half.worst < plans[0].worst) plans.push(half);
   }
 

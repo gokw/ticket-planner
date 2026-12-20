@@ -13,7 +13,13 @@ interface Props {
 }
 
 export default function ShowPicker({ ev, off, held, onChange }: Props) {
-  const set = (id: string, state: State, seat: SeatId = "S") => {
+  /** 「約束・当選」にしたときの席の初期値。その公演にない席なら、いちばん安い席 */
+  const firstSeat = (showId: string) => {
+    const open = ev.shows.find((s) => s.id === showId)!.seats;
+    if (open.includes(ev.defaults.heldSeat)) return ev.defaults.heldSeat;
+    return ev.seats.filter((x) => open.includes(x.id)).sort((a, b) => a.price - b.price)[0].id;
+  };
+  const set = (id: string, state: State, seat: SeatId = firstSeat(id)) => {
     const rest = Object.fromEntries(Object.entries(held).filter(([k]) => k !== id));
     const others = off.filter((x) => x !== id);
     onChange({

@@ -50,7 +50,7 @@ export default function PlanCard({ ev, round, plan, budget, mainLabel, recommend
         <span className={`font-bold tabular-nums ${over > 0 ? "text-3xl text-danger" : "text-2xl"}`}>{yen(plan.worst)}</span>
       </p>
       {over > 0 ? (
-        <p className="mt-1 font-bold text-danger">予算を{yen(over)}オーバー。当選後のキャンセルも譲渡もできません。</p>
+        <p className="mt-1 font-bold text-danger">予算を{yen(over)}オーバー。{ev.notes.overBudget}</p>
       ) : (
         <p className="mt-1 text-right text-sm text-sub">予算まであと{yen(-over)}</p>
       )}
@@ -95,7 +95,9 @@ export default function PlanCard({ ev, round, plan, budget, mainLabel, recommend
                 </p>
                 {a.forms.map((form) => (
                   <p key={form.join()} className="mt-1 flex gap-2">
-                    <span className="w-20 shrink-0 text-sm leading-6 text-sub">{ev.seats.find((s) => s.id === form[0])!.form}</span>
+                    {ev.forms.length > 1 && (
+                      <span className="w-20 shrink-0 text-sm leading-6 text-sub">{ev.seats.find((s) => s.id === form[0])!.form}</span>
+                    )}
                     <span>
                       {form.map((seat, i) => (
                         <span key={seat} className="mr-3 inline-block">
@@ -107,7 +109,7 @@ export default function PlanCard({ ev, round, plan, budget, mainLabel, recommend
                 ))}
                 <p className="mt-1 text-sm text-sub">
                   <b className="text-ink">狙い目 {aim(ev, round, a.showId, a.forms[0][0])}</b> {show.reason}
-                  {show.city !== "東京" && "。交通費と宿泊費は別"}
+                  {ev.homeCity && show.city !== ev.homeCity && "。交通費と宿泊費は別"}
                 </p>
               </li>
             );

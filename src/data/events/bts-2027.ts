@@ -10,10 +10,27 @@ const KOKURITSU = "MUFGスタジアム（国立競技場）";
 // odds は予想データのスプレッドシート「アプリ出力」から書き出した独自予想。
 export const bts2027: LiveEvent = {
   id: "bts-2027",
-  title: "BTS 2027年 日本公演",
-  fan: { call: "ARMYのための、申込作戦会議。", wish: "会場で会えますように。", cheer: "보라해" },
+  artist: "BTS",
+  title: "BTS ARIRANG in JAPAN",
+  fan: { call: "ARMYのための、申込作戦会議。", wish: "会場で会えますように。", cheer: "보라해", cheerLang: "ko" },
+  theme: {
+    deep: "#4b2389",
+    glow: "#e6d3ff",
+    accent: "#9b5de5",
+    ink: "#241a35",
+    sub: "#63557a",
+    line: "#ddd2ec",
+    paper: "#f7f3fc",
+    // 7人を表す7つの灯り
+    lights: [[6, 62], [20, 34], [35, 52], [50, 24], [65, 52], [80, 34], [94, 62]],
+  },
   officialUrl: "https://hybejapan-concert.com/statics/bts_arirang_in_japan",
   checkedOn: "2026年12月20日",
+  // VVIP/VIPは第2希望まで、SS/S/Aは第3希望まで
+  forms: [
+    { id: "VVIP/VIP", wishes: 2 },
+    { id: "SS/S/A", wishes: 3 },
+  ],
   seats: [
     { id: "VVIP", price: 65000, form: "VVIP/VIP" },
     { id: "VIP", price: 45000, form: "VVIP/VIP" },
@@ -67,4 +84,10 @@ export const bts2027: LiveEvent = {
     },
   ],
   odds: odds as Odds,
+  defaults: { budget: 300000, main: "VVIP", backup: ["VIP", "SS"], anySeats: ["SS", "S", "A"], heldSeat: "S" },
+  notes: {
+    seats: "VVIP席とVIP席は、同行者も同じ種別の会員に限られます。",
+    overBudget: "当選後のキャンセルも譲渡もできません。",
+  },
+  homeCity: "東京",
 };

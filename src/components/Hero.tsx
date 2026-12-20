@@ -1,20 +1,15 @@
 import type { LiveEvent, Round } from "../data/types";
 import { countdown } from "../lib/countdown";
 
-/** 会場に並ぶ7つの灯り */
-const LIGHTS = [
-  [6, 62], [20, 34], [35, 52], [50, 24], [65, 52], [80, 34], [94, 62],
-];
-
 export default function Hero({ ev, round }: { ev: LiveEvent; round: Round }) {
   return (
     <header className="relative overflow-hidden bg-deep text-white">
       <div aria-hidden className="absolute inset-0">
-        {LIGHTS.map(([x, y]) => (
+        {ev.theme.lights?.map(([x, y]) => (
           <span
-            key={x}
+            key={`${x}-${y}`}
             className="absolute size-40 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ left: `${x}%`, top: `${y}%`, background: "radial-gradient(circle, #d9b8ff66 0, #a66cf533 22%, transparent 68%)" }}
+            style={{ left: `${x}%`, top: `${y}%`, background: `radial-gradient(circle, ${ev.theme.glow}66 0, ${ev.theme.accent}33 22%, transparent 68%)` }}
           />
         ))}
       </div>
@@ -22,7 +17,7 @@ export default function Hero({ ev, round }: { ev: LiveEvent; round: Round }) {
         <div className="flex items-center gap-3">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={56} height={56} className="size-14 rounded-xl ring-1 ring-white/40" />
           <div>
-            <h1 className="text-2xl leading-tight font-bold">チケット作戦室</h1>
+            <h1 className="text-2xl leading-tight font-bold">チケットプランナー</h1>
             <p className="text-sm">{ev.title}</p>
           </div>
         </div>

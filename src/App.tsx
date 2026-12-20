@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { bts2027 as ev } from "./data/events/bts-2027";
-import type { SeatId } from "./data/types";
+import type { LiveEvent, SeatId } from "./data/types";
 import { buildPlans, type Input } from "./lib/plan";
 import { at, yen } from "./lib/format";
 import { roundToIcs } from "./lib/ics";
@@ -8,13 +7,14 @@ import Hero from "./components/Hero";
 import PlanCard from "./components/PlanCard";
 import ShowPicker from "./components/ShowPicker";
 
-const KEY = `ticket-planner:${ev.id}:v1`;
+const keyOf = (ev: LiveEvent) => `ticket-planner:${ev.id}:v1`;
 
-function initialInput(): Input {
+function initialInput(ev: LiveEvent): Input {
   const open = ev.rounds.find((r) => new Date(r.entryEnd) > new Date()) ?? ev.rounds[ev.rounds.length - 1];
-  const fresh: Input = { round: open.id, budget: 300000, main: "VVIP", backup: ["VIP", "SS"], off: [], held: {} };
+  const { budget, main, backup } = ev.defaults;
+  const fresh: Input = { round: open.id, budget, main, backup, off: [], held: {} };
   try {
-    return { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    return { ...fresh, ...JSON.parse(localStorage.getItem(keyOf(ev)) ?? "{}") };
   } catch {
     return fresh; // 保存が壊れている、または使えない環境
   }
@@ -54,25 +54,27 @@ function Choice({ type, name, checked, onChange, children }: ChoiceProps) {
   );
 }
 
-export default function App() {
-  const [input, setInput] = useState(initialInput);
+export default function App({ ev }: { ev: LiveEvent }) {
+  const [input, setInput] = useState(() => initialInput(ev));
   const patch = (v: Partial<Input>) => setInput((old) => ({ ...old, ...v }));
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(input));
+      localStorage.setItem(keyOf(ev), JSON.stringify(input));
     } catch {
       // 保存できない環境でも、そのまま使えるようにする
     }
-  }, [input]);
+  }, [ev, input]);
 
-  const result = useMemo(() => buildPlans(ev, input), [input]);
+  const result = useMemo(() => buildPlans(ev, input), [ev, input]);
+  // 席が1種類だけの公演では、席を選ぶ欄を出さない
+  const oneSeat = ev.seats.length === 1;
   const round = ev.rounds.find((r) => r.id === input.round)!;
   const closed = new Date(round.entryEnd) < new Date();
   const mainLabel = input.main && `${input.main}席`;
 
   const setMain = (main: SeatId | null) => {
     const backup = input.backup.filter((s) => s !== main);
-    patch({ main, backup: main === null && backup.length === 0 ? ["SS", "S", "A"] : backup });
+    patch({ main, backup: main === null && backup.length === 0 ? ev.defaults.anySeats : backup });
   };
   const toggleBackup = (id: SeatId) =>
     patch({ backup: input.backup.includes(id) ? input.backup.filter((s) => s !== id) : [...input.backup, id] });
@@ -125,6 +127,8 @@ export default function App() {
             </label>
           </Field>
 
+          {!oneSeat && (
+          <>
           <Field title="本命の席">
             <div className="grid grid-cols-3 gap-2">
               {ev.seats.map((s) => (
@@ -143,7 +147,7 @@ export default function App() {
             title={input.main ? "押さえの席" : "申し込んでもいい席"}
             hint={input.main ? "本命が外れたときに、行けたらうれしい席。複数選べます。" : "複数選べます。"}
           >
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(5, ev.seats.length - (input.main ? 1 : 0))}, minmax(0, 1fr))` }}>
               {ev.seats
                 .filter((s) => s.id !== input.main)
                 .map((s) => (
@@ -152,8 +156,10 @@ export default function App() {
                   </Choice>
                 ))}
             </div>
-            <p className="mt-2 text-sm text-sub">VVIP席とVIP席は、同行者も同じ種別の会員に限られます。</p>
+            {ev.notes.seats && <p className="mt-2 text-sm text-sub">{ev.notes.seats}</p>}
           </Field>
+          </>
+          )}
 
           <Field title="公演" hint="友達と申し込むと決めた公演や、もう当たった公演は「約束・当選」に。その分を予算から先に引きます。">
             <ShowPicker ev={ev} off={input.off} held={input.held} onChange={patch} />
@@ -199,8 +205,8 @@ export default function App() {
 
           {result.plans.length > 0 && (
             <p className="mt-6 text-center text-lg font-bold text-deep">
-              {ev.fan.wish} <span lang="ko">{ev.fan.cheer}</span>
-              <svg aria-hidden viewBox="0 0 24 24" className="ml-1 inline size-5 fill-[#9b5de5]">
+              {ev.fan.wish} {ev.fan.cheer && <span lang={ev.fan.cheerLang}>{ev.fan.cheer}</span>}
+              <svg aria-hidden viewBox="0 0 24 24" className="ml-1 inline size-5 fill-accent">
                 <path d="M12 21C5 16 2 12.500 2 8.500A5.300 5.300 0 0 1 12 6a5.300 5.300 0 0 1 10 2.500C22 12.500 19 16 12 21z" />
               </svg>
             </p>
