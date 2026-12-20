@@ -11,12 +11,13 @@ const KOKURITSU = "MUFGスタジアム（国立競技場）";
 export const bts2027: LiveEvent = {
   id: "bts-2027",
   artist: "BTS",
-  title: "BTS ARIRANG in JAPAN",
+  title: "BTS WORLD TOUR 'ARIRANG' IN JAPAN",
   fan: { call: "ARMYのための、申込作戦会議。", wish: "会場で会えますように。", cheer: "보라해", cheerLang: "ko" },
+  // BTSの公式なHEXコードは発表されていない。ファンの間で「bangtan」の色として使われる紫と、ラベンダーを使う
   theme: {
-    deep: "#4b2389",
-    glow: "#e6d3ff",
-    accent: "#9b5de5",
+    deep: "#52268E",
+    glow: "#CBBDDD",
+    accent: "#977CBB",
     ink: "#241a35",
     sub: "#63557a",
     line: "#ddd2ec",

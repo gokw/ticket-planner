@@ -146,5 +146,5 @@ it("カウントダウンは日本時間の日付で数える", () => {
 });
 
 it("BTSの色で描いたロゴは、public/icon.svg と同じ", () => {
-  expect(logoSvg({ deep: "#4b2389", glow: "#e6d3ff" })).toBe(iconFile.trim());
+  expect(logoSvg(ev.theme)).toBe(iconFile.trim());
 });
